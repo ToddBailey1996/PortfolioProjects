@@ -41,8 +41,8 @@ public static class IdentityServiceExtensions
                     try
                     {
                         var issuer = new JwtSecurityTokenHandler()
-                            .ReadJwtToken(token)
-                            .Issuer;
+                        .ReadJwtToken(token)
+                        .Issuer ?? string.Empty;
 
                         var isEntraToken =
                             issuer.StartsWith(
