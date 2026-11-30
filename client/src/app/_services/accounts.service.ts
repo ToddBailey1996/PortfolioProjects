@@ -14,10 +14,12 @@ export class AccountsService {
   //baseUrl = 'https://toddportfolio-e6dmbnaag3gcc6fz.westeurope-01.azurewebsites.net/api/'; 
   baseUrl = environment.apiBaseUrl + '/api/';
   currentUser = signal<User | null>(null);
+  isMicrosoftUser = signal(false);
   login(model: any){
     return this.http.post<User>(this.baseUrl + 'account/login', model).pipe(
       map(user =>{
         localStorage.setItem('user', JSON.stringify(user));
+        this.isMicrosoftUser.set(false);
         this.currentUser.set(user);
       })
 
@@ -27,6 +29,7 @@ export class AccountsService {
     
     localStorage.removeItem('user');
     this.currentUser.set(null);
+    this.isMicrosoftUser.set(false);
 
   }
   

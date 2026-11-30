@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Text;
 using API;
 using API.Data;
@@ -47,7 +48,20 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod();
     });
 });
+
 builder.Services.AddHealthChecks();
+var octopusApiKey = builder.Configuration["Octopus:ApiKey"] ?? throw new InvalidOperationException("Octopus API key is missing.");
+var credentials = Convert.ToBase64String(Encoding.ASCII.GetBytes($"{octopusApiKey}:"));
+var apiKey = builder.Configuration["Octopus:ApiKey"];
+var accountNumber = builder.Configuration["Octopus:AccountNumber"];
+builder.Services.AddHttpClient<IOctopusEnergyService, OctopusEnergyService>(client =>
+{
+   client.BaseAddress = new Uri("https://api.oegb-kraken.energy/v1/");
+    client.DefaultRequestHeaders.Authorization =
+        new AuthenticationHeaderValue("Basic", credentials);
+});
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

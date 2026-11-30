@@ -1,9 +1,9 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
     selector: 'app-server-error',
-    imports: [],
+    imports: [RouterLink],
     templateUrl: './server-error.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './server-error.component.css'
@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 export class ServerErrorComponent {
   error:any;
   constructor(private router: Router){
-    const Navigation = this.router.getCurrentNavigation();
-    this.error - Navigation?.extras?.state?.['error']
+    const navigation = this.router.getCurrentNavigation();
+    this.error = navigation?.extras?.state?.['error'];
   }
 }
