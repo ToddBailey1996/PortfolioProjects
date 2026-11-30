@@ -1,18 +1,71 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import {
+  MsalBroadcastService,
+  MsalService
+} from '@azure/msal-angular';
+import { InteractionStatus } from '@azure/msal-browser';
+import {
+  EMPTY,
+  catchError,
+  filter,
+  switchMap,
+  take
+} from 'rxjs';
+import { AccountsService } from '../_services/accounts.service';
+import { environment } from '../../environments/environment';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  // Get the logged-in user from localStorage
-  const user = JSON.parse(localStorage.getItem('user') || 'null');
+  const accounts = inject(AccountsService);
+  const msal = inject(MsalService);
+  const msalBroadcast = inject(MsalBroadcastService);
 
-  // If user and token exist, clone the request and add the Authorization header
-  if (user && user.token) {
-    const cloned = req.clone({
-      headers: req.headers.set('Authorization', `Bearer ${user.token}`)
-    });
-    return next(cloned);
+  const apiPrefix = `${environment.apiBaseUrl}/api/`;
+  if (!req.url.startsWith(apiPrefix)) {
+    return next(req);
   }
 
-  // If no token, just pass the request through
+  const msalAccount =
+    msal.instance.getActiveAccount() ??
+    msal.instance.getAllAccounts()[0];
+
+  if (msalAccount) {
+    const tokenRequest = {
+      account: msalAccount,
+      scopes: environment.apiScopes
+    };
+
+    return msal.acquireTokenSilent(tokenRequest).pipe(
+      catchError(() =>
+        msalBroadcast.inProgress$.pipe(
+          filter(status => status === InteractionStatus.None),
+          take(1),
+          switchMap(() => {
+            msal.acquireTokenRedirect(tokenRequest).subscribe();
+            return EMPTY;
+          })
+        )
+      ),
+      switchMap(result =>
+        next(req.clone({
+          setHeaders: {
+            Authorization: `Bearer ${result.accessToken}`
+          }
+        }))
+      )
+      
+    );
+  }
+
+  const localToken = accounts.currentUser()?.token;
+
+  if (localToken) {
+    return next(req.clone({
+      setHeaders: {
+        Authorization: `Bearer ${localToken}`
+      }
+    }));
+  }
+
   return next(req);
 };

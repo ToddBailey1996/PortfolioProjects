@@ -8,7 +8,7 @@ export const environment = {
     clientId: '0102eacb-f1a0-490a-8e0b-aa7a502ffcc3',
     tenantId: 'c0a3f854-2c8a-49a6-b4e1-85024d4e84cf',
     authority: 'https://login.microsoftonline.com/c0a3f854-2c8a-49a6-b4e1-85024d4e84cf',
-    redirectUri: 'http://localhost:4200'
+    redirectUri: 'https://localhost:4200'
   },
 
   apiScopes: [
